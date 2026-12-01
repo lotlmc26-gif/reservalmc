@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#123b5d"><title>Gestão | Reservas do Laboratório</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar"><a class="brand" href="index.html"><span class="brand-mark">MC</span><span><b>Laboratório de Mecânica Clássica</b><small>Painel do gestor</small></span></a><a class="admin-link" href="index.html">← Agenda pública</a></header>
+<main class="shell admin-shell">
+  <section class="intro"><div><p class="eyebrow">ADMINISTRAÇÃO</p><h1>Gerenciar reservas</h1><p class="muted">Analise solicitações e configure os períodos de funcionamento.</p></div><span class="demo-tag">ÁREA ADMINISTRATIVA</span></section>
+  <section id="loginPanel" class="panel">
+    <div class="panel-title"><div><h2>Acesso do gestor</h2><p class="muted">Entre com a conta autorizada do Firebase Authentication.</p></div></div>
+    <div class="two-col"><label>E-mail<input id="adminEmail" type="email" autocomplete="username" placeholder="E-mail do gestor" required></label><label>Senha<input id="adminPassword" type="password" autocomplete="current-password" placeholder="Senha do Firebase" required></label></div><button class="primary" id="loginButton" type="button">Entrar</button>
+    <p id="loginMessage" class="form-message" role="status"></p>
+  </section>
+  <div id="adminContent" class="hidden">
+  <div style="display:flex;justify-content:flex-end;margin:0 0 12px"><button class="secondary" id="logoutButton" type="button">Sair do painel</button></div>
+  <div class="tabs"><button class="tab active" data-tab="requests">Solicitações</button><button class="tab" data-tab="availability">Disponibilidade semanal</button><button class="tab" data-tab="blocks">Bloqueios</button></div>
+  <section id="requestsPanel" class="panel"><div class="panel-title"><div><h2>Solicitações recebidas</h2><p class="muted">Aprovar ou rejeitar pedidos enviados pela agenda.</p></div><select id="statusFilter"><option value="all">Todas</option><option value="pending">Pendentes</option><option value="approved">Aprovadas</option><option value="rejected">Rejeitadas</option></select></div><div id="requestList"></div></section>
+  <section id="availabilityPanel" class="panel hidden"><div class="panel-title"><div><h2>Horários disponíveis</h2><p class="muted">Configure um ou mais intervalos para cada dia. Use 24h.</p></div></div><div id="hoursEditor"></div><button class="primary" id="saveHours">Salvar horários</button></section>
+  <section id="blocksPanel" class="panel hidden"><div class="panel-title"><div><h2>Bloquear período</h2><p class="muted">Use bloqueios para manutenção, atividades internas ou feriados.</p></div></div><form id="blockForm" class="block-form"><label>Data<input id="bDate" type="date" required></label><label>Início<input id="bStart" type="time" required></label><label>Término<input id="bEnd" type="time" required></label><label>Motivo<input id="bReason" maxlength="140" placeholder="Ex.: manutenção" required></label><button class="primary">Adicionar bloqueio</button></form><div id="blockList"></div></section>
+  </div>
+  <p class="footnote">O acesso administrativo é restrito à conta autorizada no Firebase Authentication.</p>
+</main>
+<script type="module" src="admin.js"></script>
+</body></html>
