@@ -1342,3 +1342,396 @@ dialog textarea {
         font-size: 7px;
     }
 }
+
+/* =========================================================
+   LMC — REFINAMENTO DA PÁGINA INICIAL
+   Mantém os estilos administrativos existentes.
+========================================================= */
+
+/* Cabeçalho mais marcante, com logo ampliada */
+.topbar {
+  height: 94px;
+  min-height: 94px;
+  padding: 0 max(24px, calc((100vw - 1160px)/2));
+}
+
+.brand {
+  gap: 17px;
+}
+
+.brand-logo {
+  width: 84px;
+  height: 84px;
+}
+
+.brand b {
+  font-size: 15px;
+  color: var(--navy-dark);
+}
+
+.brand small {
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+.admin-link {
+  width: 38px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border-radius: 50%;
+  color: var(--navy);
+  background: #f5f8fa;
+  border: 1px solid #e5edf2;
+}
+
+.admin-link svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+
+.admin-link:hover {
+  background: var(--blue-light);
+  border-color: #c9deee;
+}
+
+/* Introdução menor e sem botão */
+.shell {
+  padding-top: 18px;
+  padding-bottom: 20px;
+}
+
+.intro {
+  display: block;
+  margin-bottom: 14px;
+}
+
+.intro .eyebrow {
+  margin-bottom: 5px;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+}
+
+.intro h1 {
+  font-size: clamp(22px, 2.7vw, 28px);
+  letter-spacing: -.8px;
+  line-height: 1.18;
+}
+
+.intro .muted {
+  margin-top: 5px;
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+.instruction-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 9px 0 13px;
+  color: #52748e;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.instruction-line svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  color: var(--blue);
+}
+
+/* Calendário mais enxuto */
+.calendar-card {
+  padding: 14px 17px 12px;
+  border-radius: 13px;
+}
+
+.calendar-head {
+  margin-bottom: 10px;
+}
+
+.calendar-head h2 {
+  font-size: 16px;
+}
+
+#viewHint {
+  font-size: 10px;
+  margin-top: 2px;
+}
+
+.calendar-actions {
+  gap: 5px;
+}
+
+.calendar-actions .icon-btn,
+.segmented button {
+  font-size: 10px;
+  padding: 7px 10px;
+}
+
+.segmented {
+  padding: 3px;
+  margin-right: 4px;
+}
+
+.weekday {
+  padding: 7px 3px;
+  font-size: 9px;
+}
+
+.day {
+  min-height: 63px;
+  padding: 4px 6px;
+}
+
+.day-num {
+  width: 20px;
+  height: 20px;
+  font-size: 10px;
+}
+
+.day-events {
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.event {
+  padding: 2px 4px;
+  font-size: 8px;
+  line-height: 1.2;
+}
+
+.day-events small {
+  font-size: 8px;
+}
+
+.legend {
+  gap: 17px;
+  margin-top: 10px;
+  padding-top: 9px;
+  font-size: 9px;
+}
+
+.legend span {
+  gap: 6px;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+}
+
+/* Aviso reduzido e sem rodapé redundante */
+.notice {
+  margin-top: 10px;
+  padding: 9px 12px;
+  gap: 8px;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.notice b {
+  font-size: 10px;
+}
+
+.footnote {
+  display: none;
+}
+
+/* A data é apenas informativa; o usuário escolhe outro dia no calendário */
+.dialog-form input#rDate:disabled {
+  color: #526e80;
+  background: #f2f6f8;
+  border-color: #e0e8ed;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* Janela ligeiramente mais compacta */
+.dialog-form {
+  padding: 23px 26px;
+}
+
+.dialog-head {
+  margin-bottom: 14px;
+}
+
+.dialog-form label {
+  gap: 5px;
+  margin: 10px 0;
+}
+
+.dialog-form input,
+.dialog-form textarea {
+  padding: 9px 11px;
+}
+
+.dialog-form textarea {
+  min-height: 68px;
+}
+
+.dialog-actions {
+  margin-top: 14px;
+  padding-top: 12px;
+}
+
+/* Ajustes para telas menores */
+@media (max-width: 720px) {
+  .topbar {
+    height: 76px;
+    min-height: 76px;
+    padding: 0 13px;
+  }
+
+  .brand {
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-logo {
+    width: 64px;
+    height: 64px;
+  }
+
+  .brand b {
+    font-size: 11px;
+    line-height: 1.25;
+  }
+
+  .brand small {
+    font-size: 9px;
+    margin-top: 2px;
+  }
+
+  .admin-link {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+  }
+
+  .shell {
+    padding: 14px 10px 16px;
+  }
+
+  .intro {
+    margin-bottom: 10px;
+  }
+
+  .intro h1 {
+    font-size: 21px;
+  }
+
+  .intro .muted {
+    font-size: 10px;
+  }
+
+  .instruction-line {
+    margin: 7px 0 10px;
+    font-size: 10px;
+  }
+
+  .calendar-card {
+    padding: 10px 9px 9px;
+  }
+
+  .calendar-head {
+    align-items: center;
+    flex-direction: row;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .calendar-head h2 {
+    font-size: 14px;
+  }
+
+  .calendar-actions {
+    width: auto;
+    flex-wrap: nowrap;
+    gap: 3px;
+  }
+
+  .calendar-actions .icon-btn,
+  .segmented button {
+    padding: 6px 7px;
+    font-size: 9px;
+  }
+
+  .segmented {
+    margin-right: 1px;
+  }
+
+  .weekday {
+    padding: 7px 1px;
+    font-size: 8px;
+  }
+
+  .day {
+    min-height: 55px;
+    padding: 3px;
+  }
+
+  .day-num {
+    width: 18px;
+    height: 18px;
+    font-size: 9px;
+  }
+
+  .event {
+    font-size: 7px;
+    padding: 2px;
+  }
+
+  .legend {
+    gap: 8px 12px;
+    margin-top: 8px;
+    padding-top: 8px;
+    font-size: 8px;
+  }
+
+  .notice {
+    margin-top: 8px;
+    padding: 8px 10px;
+    font-size: 9px;
+  }
+
+  .notice b {
+    font-size: 9px;
+  }
+
+  .dialog-form {
+    padding: 19px 16px;
+  }
+
+  .dialog-form label {
+    margin: 8px 0;
+  }
+}
+
+@media (max-width: 390px) {
+  .brand-logo {
+    width: 56px;
+    height: 56px;
+  }
+
+  .brand b {
+    font-size: 10px;
+  }
+
+  .calendar-head {
+    flex-wrap: wrap;
+  }
+
+  .calendar-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .day {
+    min-height: 51px;
+  }
+}
