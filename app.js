@@ -1,90 +1,381 @@
-import { db, collection, doc, getDoc, getDocs, query, where, runTransaction, onSnapshot } from './firebase.js';
+import {
+  db, collection, doc, getDoc, getDocs,
+  runTransaction, onSnapshot
+} from './firebase.js';
 
-const weekdays=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
-const shortDays=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
-const defaultHours={1:[['07:00','12:00'],['13:00','22:00']],2:[['07:00','12:00'],['13:00','22:00']],3:[['07:00','12:00'],['13:00','22:00']],4:[['07:00','12:00'],['13:00','22:00']],5:[['07:00','12:00'],['13:00','22:00']],6:[['07:00','12:00'],['13:00','22:00']]};
-let state={requests:[],hours:defaultHours,blocks:[]},cursor=new Date(),view='month',selectedDate=iso(new Date());
-const $=id=>document.getElementById(id);
-function iso(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
-function parseDate(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
-function minutes(t){const [h,m]=t.split(':').map(Number);return h*60+m}
-function overlaps(a,b,c,d){return a<d&&c<b}
-function intervalsFor(date){return state.hours[parseDate(date).getDay()]||[]}
-function eventsFor(date){return [...state.requests.filter(r=>r.date===date&&['pending','approved'].includes(r.status)),...state.blocks.filter(b=>b.date===date).map(b=>({...b,status:'blocked'}))].sort((a,b)=>a.start.localeCompare(b.start))}
-function render(){
-  $('periodTitle').textContent=view==='month'?cursor.toLocaleDateString('pt-BR',{month:'long',year:'numeric'}):`Semana de ${iso(startWeek(cursor))}`;
-  $('viewHint').textContent=view==='month'?'Visualização mensal':'Visualização semanal';
-  view==='month'?renderMonth():renderWeek();
-}
-function startWeek(d){const x=new Date(d);x.setDate(x.getDate()-(x.getDay()||7)+1);return x}
-function renderMonth(){
- const y=cursor.getFullYear(),m=cursor.getMonth(),first=new Date(y,m,1),offset=first.getDay(),days=new Date(y,m+1,0).getDate();
- let html='<div class="month-grid">'+shortDays.map(d=>`<div class="weekday">${d}</div>`).join('');
- for(let i=0;i<42;i++){const n=i-offset+1,d=new Date(y,m,n),date=iso(d),inside=n>0&&n<=days,ev=inside?eventsFor(date):[];
- html+=`<div class="day ${inside?'':'other'} ${date===selectedDate?'selected':''}" data-date="${date}"><div class="day-num">${d.getDate()}</div><div class="day-events">${ev.slice(0,3).map(e=>`<div class="event ${e.status==='blocked'?'pending':e.status}">${e.start} ${e.status==='blocked'?'Bloqueado':e.status==='pending'?'Pendente':'Reservado'}</div>`).join('')}${ev.length>3?`<small>+${ev.length-3} mais</small>`:''}</div></div>`;
- if(i>=offset+days-1&&i>=34)break;
- }
- html+='</div>'; $('calendar').innerHTML=html;
- document.querySelectorAll('.day[data-date]').forEach(el=>el.onclick=()=>{selectedDate=el.dataset.date;openRequest(selectedDate)});
-}
-function renderWeek(){
- const start=startWeek(cursor),dates=Array.from({length:6},(_,i)=>{const d=new Date(start);d.setDate(d.getDate()+i);return d});
- let html='<div class="week-grid"><div class="week-head">Hora</div>'+dates.map(d=>`<div class="week-head">${shortDays[d.getDay()]}<br>${d.getDate()}/${d.getMonth()+1}</div>`).join('');
- for(let h=7;h<22;h++){html+=`<div class="time-label">${String(h).padStart(2,'0')}:00</div>`+dates.map(d=>{const date=iso(d),ev=eventsFor(date).filter(e=>minutes(e.start)<(h+1)*60&&minutes(e.end)>h*60);return `<div class="week-cell ${ev.some(e=>e.status==='approved')?'busy-approved':ev.length?'busy-pending':''}" title="${ev.map(e=>e.status==='approved'?'Reservado':'Indisponível').join(', ')}" data-date="${date}"></div>`}).join('')}
- html+='</div>'; $('calendar').innerHTML=html;document.querySelectorAll('.week-cell').forEach(el=>el.onclick=()=>openRequest(el.dataset.date));
-}
-function openRequest(date){$('rDate').value=date;$('formMessage').textContent='';$('requestDialog').showModal()}
-$('newRequest').onclick=()=>openRequest(selectedDate);
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$('requestDialog').close());
-function validate(r){
- if(!r.date||!r.start||!r.end)return'Preencha a data e os horários.';
- if(r.date<iso(new Date()))return'Escolha uma data a partir de hoje.';
- if(minutes(r.end)<=minutes(r.start))return'O horário final deve ser posterior ao inicial.';
- if(!intervalsFor(r.date).some(([a,b])=>minutes(r.start)>=minutes(a)&&minutes(r.end)<=minutes(b)))return'Esse horário não está dentro dos períodos disponibilizados pelo gestor.';
- const conflicts=[...state.requests.filter(x=>x.date===r.date&&['pending','approved'].includes(x.status)),...state.blocks.filter(x=>x.date===r.date)];
- if(conflicts.some(x=>overlaps(minutes(r.start),minutes(r.end),minutes(x.start),minutes(x.end))))return'Esse horário conflita com outra solicitação ou bloqueio. Escolha outro período.';
- return'';
-}
-$('requestForm').onsubmit=async e=>{
- e.preventDefault();
- const r={date:$('rDate').value,start:$('rStart').value,end:$('rEnd').value,name:$('rName').value.trim(),email:$('rEmail').value.trim(),role:$('rRole').value.trim(),purpose:$('rPurpose').value.trim(),status:'pending',createdAt:new Date().toISOString()};
- const err=validate(r);if(err){$('formMessage').textContent=err;return}
- const btn=$('requestForm').querySelector('[type=submit]');btn.disabled=true;btn.textContent='Enviando...';
- try{
-   const reqRef=doc(collection(db,'solicitacoes')), dayRef=doc(db,'ocupacao_dias',r.date);
-   await runTransaction(db,async tx=>{
-     const snap=await tx.get(dayRef),items=snap.exists()?(snap.data().items||[]):[];
-     if(items.some(x=>['pending','approved','blocked'].includes(x.status)&&overlaps(minutes(r.start),minutes(r.end),minutes(x.start),minutes(x.end))))throw new Error('Esse horário acabou de ser ocupado. Atualize a agenda e escolha outro.');
-     tx.set(dayRef,{items:[{id:reqRef.id,start:r.start,end:r.end,status:'pending'},...items]});
-     tx.set(reqRef,r);
-     tx.set(doc(db,'agenda_publica',reqRef.id),{date:r.date,start:r.start,end:r.end,status:'pending'});
-   });
-   $('requestDialog').close();$('requestForm').reset();alert('Solicitação enviada! Aguarde a aprovação do gestor.');
- }catch(error){$('formMessage').textContent=error.message||'Não foi possível enviar a solicitação.'}
- finally{btn.disabled=false;btn.textContent='Enviar solicitação'}
+const shortDays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+const defaultHours = {
+  1: [['07:00', '12:00'], ['13:00', '22:00']],
+  2: [['07:00', '12:00'], ['13:00', '22:00']],
+  3: [['07:00', '12:00'], ['13:00', '22:00']],
+  4: [['07:00', '12:00'], ['13:00', '22:00']],
+  5: [['07:00', '12:00'], ['13:00', '22:00']],
+  6: [['07:00', '12:00'], ['13:00', '22:00']]
 };
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));render()});
-$('prev').onclick=()=>{cursor.setDate(1);cursor.setMonth(cursor.getMonth()-(view==='month'?1:1));render()};
-$('next').onclick=()=>{cursor.setDate(1);cursor.setMonth(cursor.getMonth()+1);render()};
-$('today').onclick=()=>{cursor=new Date();selectedDate=iso(cursor);render()};
 
-async function loadInitial(){
- try{
-  const [hoursSnap,agendaSnap]=await Promise.all([
-   getDoc(doc(db,'disponibilidade','semana')),getDocs(collection(db,'agenda_publica'))
-  ]);
-  state.hours=hoursSnap.exists()?hoursSnap.data().hours:defaultHours;
-  const publicItems=agendaSnap.docs.map(d=>({id:d.id,...d.data()}));
-  state.requests=publicItems.filter(x=>x.status!=='blocked');
-  state.blocks=publicItems.filter(x=>x.status==='blocked');
-  render();
- }catch(e){$('viewHint').textContent='Não foi possível carregar a agenda. Verifique a configuração do Firebase.';console.error(e)}
+let state = { requests: [], hours: defaultHours, blocks: [] };
+let cursor = new Date();
+let view = 'month';
+let selectedDate = iso(new Date());
+
+const $ = id => document.getElementById(id);
+
+function iso(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
-onSnapshot(collection(db,'agenda_publica'),snap=>{
- const publicItems=snap.docs.map(d=>({id:d.id,...d.data()}));
- state.requests=publicItems.filter(x=>x.status!=='blocked');
- state.blocks=publicItems.filter(x=>x.status==='blocked');
- render();
+
+function parseDate(value) {
+  const [year, month, day] = value.split('-').map(Number);
+  return new Date(year, month - 1, day);
+}
+
+function minutes(time) {
+  const [hour, minute] = time.split(':').map(Number);
+  return hour * 60 + minute;
+}
+
+function overlaps(a, b, c, d) {
+  return a < d && c < b;
+}
+
+function intervalsFor(date) {
+  return state.hours[parseDate(date).getDay()] || [];
+}
+
+function eventsFor(date) {
+  const requests = state.requests.filter(request =>
+    request.date === date && ['pending', 'approved'].includes(request.status)
+  );
+
+  const blocks = state.blocks
+    .filter(block => block.date === date)
+    .map(block => ({ ...block, status: 'blocked' }));
+
+  return [...requests, ...blocks].sort((a, b) => a.start.localeCompare(b.start));
+}
+
+function openRequest(date) {
+  selectedDate = date;
+  $('rDate').value = date;
+  $('rDate').disabled = true;
+  $('rStart').value = '';
+  $('rEnd').value = '';
+  $('formMessage').textContent = '';
+
+  // A seleção de outro dia só acontece ao clicar novamente no calendário.
+  if (!$('requestDialog').open) {
+    $('requestDialog').showModal();
+  }
+  render();
+}
+
+function render() {
+  $('periodTitle').textContent = view === 'month'
+    ? cursor.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
+    : `Semana de ${iso(startWeek(cursor))}`;
+
+  $('viewHint').textContent = view === 'month'
+    ? 'Visualização mensal'
+    : 'Visualização semanal';
+
+  if (view === 'month') renderMonth();
+  else renderWeek();
+}
+
+function startWeek(date) {
+  const result = new Date(date);
+  result.setDate(result.getDate() - (result.getDay() || 7) + 1);
+  return result;
+}
+
+function renderMonth() {
+  const year = cursor.getFullYear();
+  const month = cursor.getMonth();
+  const first = new Date(year, month, 1);
+  const offset = first.getDay();
+  const days = new Date(year, month + 1, 0).getDate();
+
+  let html = '<div class="month-grid">';
+  html += shortDays.map(day => `<div class="weekday">${day}</div>`).join('');
+
+  for (let i = 0; i < 42; i++) {
+    const number = i - offset + 1;
+    const dateObject = new Date(year, month, number);
+    const date = iso(dateObject);
+    const insideMonth = number > 0 && number <= days;
+    const events = insideMonth ? eventsFor(date) : [];
+
+    html += `
+      <div class="day ${insideMonth ? '' : 'other'} ${date === selectedDate ? 'selected' : ''}"
+           data-date="${date}" ${insideMonth ? '' : 'aria-disabled="true"'}>
+        <div class="day-num">${dateObject.getDate()}</div>
+        <div class="day-events">
+          ${events.slice(0, 3).map(event => `
+            <div class="event ${event.status === 'blocked' ? 'pending' : event.status}">
+              ${event.start} ${event.status === 'blocked' ? 'Bloqueado' : event.status === 'pending' ? 'Pendente' : 'Reservado'}
+            </div>
+          `).join('')}
+          ${events.length > 3 ? `<small>+${events.length - 3} mais</small>` : ''}
+        </div>
+      </div>`;
+
+    if (i >= offset + days - 1 && i >= 34) break;
+  }
+
+  html += '</div>';
+  $('calendar').innerHTML = html;
+
+  document.querySelectorAll('.day[data-date]').forEach(element => {
+    if (element.classList.contains('other')) return;
+    element.addEventListener('click', () => openRequest(element.dataset.date));
+  });
+}
+
+function renderWeek() {
+  const start = startWeek(cursor);
+  const dates = Array.from({ length: 6 }, (_, index) => {
+    const date = new Date(start);
+    date.setDate(date.getDate() + index);
+    return date;
+  });
+
+  let html = '<div class="week-grid">';
+  html += '<div class="week-head">Hora</div>';
+  html += dates.map(date =>
+    `<div class="week-head">${shortDays[date.getDay()]}<br>${date.getDate()}/${date.getMonth() + 1}</div>`
+  ).join('');
+
+  for (let hour = 7; hour < 22; hour++) {
+    html += `<div class="time-label">${String(hour).padStart(2, '0')}:00</div>`;
+
+    html += dates.map(dateObject => {
+      const date = iso(dateObject);
+      const events = eventsFor(date).filter(event =>
+        minutes(event.start) < (hour + 1) * 60 && minutes(event.end) > hour * 60
+      );
+
+      const statusClass = events.some(event => event.status === 'approved')
+        ? 'busy-approved'
+        : events.length ? 'busy-pending' : '';
+
+      return `<div class="week-cell ${statusClass}" title="${events.map(event =>
+        event.status === 'approved' ? 'Reservado' : 'Indisponível'
+      ).join(', ')}" data-date="${date}"></div>`;
+    }).join('');
+  }
+
+  html += '</div>';
+  $('calendar').innerHTML = html;
+
+  document.querySelectorAll('.week-cell[data-date]').forEach(element => {
+    element.addEventListener('click', () => openRequest(element.dataset.date));
+  });
+}
+
+function validate(request) {
+  if (!request.date || !request.start || !request.end) {
+    return 'Preencha a data e os horários.';
+  }
+
+  if (request.date < iso(new Date())) {
+    return 'Escolha uma data a partir de hoje.';
+  }
+
+  if (minutes(request.end) <= minutes(request.start)) {
+    return 'O horário final deve ser posterior ao inicial.';
+  }
+
+  const insideAvailableInterval = intervalsFor(request.date).some(([start, end]) =>
+    minutes(request.start) >= minutes(start) &&
+    minutes(request.end) <= minutes(end)
+  );
+
+  if (!insideAvailableInterval) {
+    return 'Esse horário não está dentro dos períodos disponibilizados pelo gestor.';
+  }
+
+  const conflicts = [
+    ...state.requests.filter(item =>
+      item.date === request.date && ['pending', 'approved'].includes(item.status)
+    ),
+    ...state.blocks.filter(item => item.date === request.date)
+  ];
+
+  if (conflicts.some(item =>
+    overlaps(
+      minutes(request.start),
+      minutes(request.end),
+      minutes(item.start),
+      minutes(item.end)
+    )
+  )) {
+    return 'Esse horário conflita com outra solicitação ou bloqueio. Escolha outro período.';
+  }
+
+  return '';
+}
+
+$('requestForm').onsubmit = async event => {
+  event.preventDefault();
+
+  const request = {
+    date: $('rDate').value,
+    start: $('rStart').value,
+    end: $('rEnd').value,
+    name: $('rName').value.trim(),
+    email: $('rEmail').value.trim(),
+    role: $('rRole').value.trim(),
+    purpose: $('rPurpose').value.trim(),
+    status: 'pending',
+    createdAt: new Date().toISOString()
+  };
+
+  const errorMessage = validate(request);
+  if (errorMessage) {
+    $('formMessage').textContent = errorMessage;
+    return;
+  }
+
+  const submitButton = $('requestForm').querySelector('[type="submit"]');
+  submitButton.disabled = true;
+  submitButton.textContent = 'Enviando...';
+
+  try {
+    const requestRef = doc(collection(db, 'solicitacoes'));
+    const dayRef = doc(db, 'ocupacao_dias', request.date);
+
+    await runTransaction(db, async transaction => {
+      const daySnapshot = await transaction.get(dayRef);
+      const items = daySnapshot.exists() ? (daySnapshot.data().items || []) : [];
+
+      const hasConflict = items.some(item =>
+        ['pending', 'approved', 'blocked'].includes(item.status) &&
+        overlaps(
+          minutes(request.start),
+          minutes(request.end),
+          minutes(item.start),
+          minutes(item.end)
+        )
+      );
+
+      if (hasConflict) {
+        throw new Error('Esse horário acabou de ser ocupado. Atualize a agenda e escolha outro.');
+      }
+
+      transaction.set(dayRef, {
+        items: [
+          {
+            id: requestRef.id,
+            start: request.start,
+            end: request.end,
+            status: 'pending'
+          },
+          ...items
+        ]
+      });
+
+      transaction.set(requestRef, request);
+
+      transaction.set(doc(db, 'agenda_publica', requestRef.id), {
+        date: request.date,
+        start: request.start,
+        end: request.end,
+        status: 'pending'
+      });
+    });
+
+    $('requestDialog').close();
+    $('requestForm').reset();
+    alert('Solicitação enviada! Aguarde a aprovação do gestor.');
+  } catch (error) {
+    $('formMessage').textContent = error.message || 'Não foi possível enviar a solicitação.';
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = 'Enviar solicitação';
+  }
+};
+
+document.querySelectorAll('[data-close]').forEach(button => {
+  button.addEventListener('click', () => $('requestDialog').close());
 });
-onSnapshot(doc(db,'disponibilidade','semana'),snap=>{if(snap.exists())state.hours=snap.data().hours;render()});
+
+$('requestDialog').addEventListener('close', () => {
+  // Mantém a data selecionada no calendário, mas limpa os campos do formulário.
+  $('requestForm').reset();
+  $('rDate').value = selectedDate;
+  $('rDate').disabled = true;
+});
+
+document.querySelectorAll('[data-view]').forEach(button => {
+  button.addEventListener('click', () => {
+    view = button.dataset.view;
+    document.querySelectorAll('[data-view]').forEach(item => {
+      item.classList.toggle('active', item === button);
+    });
+    render();
+  });
+});
+
+$('prev').addEventListener('click', () => {
+  cursor.setDate(1);
+  cursor.setMonth(cursor.getMonth() - 1);
+  render();
+});
+
+$('next').addEventListener('click', () => {
+  cursor.setDate(1);
+  cursor.setMonth(cursor.getMonth() + 1);
+  render();
+});
+
+$('today').addEventListener('click', () => {
+  cursor = new Date();
+  selectedDate = iso(cursor);
+  render();
+});
+
+async function loadInitial() {
+  try {
+    const [hoursSnapshot, agendaSnapshot] = await Promise.all([
+      getDoc(doc(db, 'disponibilidade', 'semana')),
+      getDocs(collection(db, 'agenda_publica'))
+    ]);
+
+    state.hours = hoursSnapshot.exists()
+      ? hoursSnapshot.data().hours
+      : defaultHours;
+
+    const publicItems = agendaSnapshot.docs.map(document => ({
+      id: document.id,
+      ...document.data()
+    }));
+
+    state.requests = publicItems.filter(item => item.status !== 'blocked');
+    state.blocks = publicItems.filter(item => item.status === 'blocked');
+    render();
+  } catch (error) {
+    $('viewHint').textContent = 'Não foi possível carregar a agenda. Verifique a configuração do Firebase.';
+    console.error(error);
+  }
+}
+
+onSnapshot(collection(db, 'agenda_publica'), snapshot => {
+  const publicItems = snapshot.docs.map(document => ({
+    id: document.id,
+    ...document.data()
+  }));
+
+  state.requests = publicItems.filter(item => item.status !== 'blocked');
+  state.blocks = publicItems.filter(item => item.status === 'blocked');
+  render();
+});
+
+onSnapshot(doc(db, 'disponibilidade', 'semana'), snapshot => {
+  if (snapshot.exists()) {
+    state.hours = snapshot.data().hours;
+    render();
+  }
+});
+
 loadInitial();
