@@ -1045,3 +1045,107 @@ dialog::backdrop {
     transition-duration: .01ms !important;
   }
 }
+
+/* =================================
+   CALENDÁRIO COMPACTO
+================================= */
+
+/* Reduz espaços da página */
+.shell {
+    padding-top: 25px;
+    padding-bottom: 30px;
+}
+
+.intro {
+    margin-bottom: 18px;
+}
+
+.intro h1 {
+    font-size: clamp(25px, 3vw, 32px);
+}
+
+/* Cartão do calendário */
+.calendar-card {
+    padding: 19px 22px;
+}
+
+.calendar-head {
+    margin-bottom: 14px;
+}
+
+.calendar-head h2 {
+    font-size: 17px;
+}
+
+/* Dias da semana */
+.weekday {
+    padding: 9px 5px;
+    font-size: 10px;
+}
+
+/* Células menores */
+.day {
+    min-height: 72px;
+    padding: 6px 8px;
+}
+
+.day-num {
+    width: 23px;
+    height: 23px;
+    font-size: 11px;
+}
+
+.day-events {
+    margin-top: 3px;
+    gap: 3px;
+}
+
+.event {
+    font-size: 9px;
+    padding: 3px 5px;
+    line-height: 1.2;
+}
+
+/* Legenda mais próxima do calendário */
+.legend {
+    margin-top: 13px;
+    padding-top: 12px;
+}
+
+/* Aviso mais discreto */
+.notice {
+    margin-top: 13px;
+    padding: 12px 16px;
+}
+
+.footnote {
+    margin-top: 12px;
+}
+
+/* Ajuste para telas menores */
+@media(max-width: 720px) {
+    .calendar-card {
+        padding: 12px;
+    }
+
+    .day {
+        min-height: 61px;
+        padding: 4px;
+    }
+
+    .weekday {
+        padding: 8px 2px;
+    }
+
+    .event {
+        font-size: 7px;
+        padding: 2px;
+    }
+
+    .day-num {
+        width: 20px;
+        height: 20px;
+        font-size: 10px;
+    }
+}
+
