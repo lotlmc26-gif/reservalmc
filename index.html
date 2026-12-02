@@ -5,53 +5,119 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#123b5d">
   <title>Reservas | Laboratório de Mecânica Clássica</title>
-<link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <header class="topbar">
-<a class="brand" href="index.html">
-  <img class="brand-logo" src="logo.png" alt="Logo LMC">
-  <span>
-    <b>Laboratório de Mecânica Clássica - LMC</b>
-    <small>Sistema de reservas</small>
-  </span>
-</a>
-  <a class="admin-link" href="admin.html">Administrador ↗</a>
+  <a class="brand" href="index.html" aria-label="Página inicial do Laboratório de Mecânica Clássica">
+    <img class="brand-logo" src="logo.png" alt="Logo LMC">
+    <span>
+      <b>Laboratório de Mecânica Clássica - LMC</b>
+      <small>Sistema de reservas</small>
+    </span>
+  </a>
+
+  <a class="admin-link" href="admin.html" aria-label="Área administrativa" title="Área administrativa">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="8" cy="15" r="4"></circle>
+      <path d="m10.8 12.2 8.7-8.7 2 2-2 2 1.5 1.5-2.2 2.2-1.5-1.5-3.7 3.7"></path>
+    </svg>
+  </a>
 </header>
+
 <main class="shell">
   <section class="intro">
-    <div><p class="eyebrow">AGENDA DO LABORATÓRIO</p><h1>Agende a utilização do espaço.</h1><p class="muted">Consulte os períodos disponíveis e envie sua solicitação de reserva.</p></div>
-    <button class="primary" id="newRequest">＋ Solicitar reserva</button>
+    <div>
+      <p class="eyebrow">AGENDA DO LABORATÓRIO</p>
+      <h1>Agenda de utilização do laboratório</h1>
+      <p class="muted">Consulte os períodos disponíveis e acompanhe as reservas do espaço.</p>
+    </div>
   </section>
+
+  <p class="instruction-line">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M8 3v3m8-3v3M4 9h16"></path>
+      <rect x="3" y="5" width="18" height="16" rx="2"></rect>
+      <path d="m9 14 2 2 4-4"></path>
+    </svg>
+    Para solicitar uma reserva, selecione o dia desejado no calendário.
+  </p>
+
   <section class="calendar-card">
     <div class="calendar-head">
-      <div><h2 id="periodTitle">Agenda</h2><p class="muted" id="viewHint">Visualização mensal</p></div>
+      <div>
+        <h2 id="periodTitle">Agenda</h2>
+        <p class="muted" id="viewHint">Visualização mensal</p>
+      </div>
       <div class="calendar-actions">
-        <div class="segmented"><button data-view="month" class="active">Mês</button><button data-view="week">Semana</button></div>
-        <button class="icon-btn" id="prev" aria-label="Período anterior">‹</button>
-        <button class="icon-btn" id="today">Hoje</button>
-        <button class="icon-btn" id="next" aria-label="Próximo período">›</button>
+        <div class="segmented">
+          <button data-view="month" class="active" type="button">Mês</button>
+          <button data-view="week" type="button">Semana</button>
+        </div>
+        <button class="icon-btn" id="prev" type="button" aria-label="Período anterior">‹</button>
+        <button class="icon-btn" id="today" type="button">Hoje</button>
+        <button class="icon-btn" id="next" type="button" aria-label="Próximo período">›</button>
       </div>
     </div>
+
     <div id="calendar" class="calendar"></div>
-    <div class="legend"><span><i class="dot free"></i>Período disponível</span><span><i class="dot pending"></i>Solicitação pendente</span><span><i class="dot approved"></i>Reserva aprovada</span></div>
+
+    <div class="legend">
+      <span><i class="dot free"></i>Período disponível</span>
+      <span><i class="dot pending"></i>Solicitação pendente</span>
+      <span><i class="dot approved"></i>Reserva aprovada</span>
+    </div>
   </section>
-  <section class="notice"><b>Como funciona?</b><span>O envio do formulário não confirma automaticamente a reserva. Todas as solicitações dependem da aprovação do gestor.</span></section>
-  <p class="footnote">Agenda conectada ao Firebase. As solicitações dependem da aprovação do gestor.</p>
+
+  <section class="notice">
+    <b>Importante</b>
+    <span>O envio da solicitação não confirma a reserva. A utilização depende da aprovação do gestor.</span>
+  </section>
 </main>
 
 <dialog id="requestDialog">
   <form id="requestForm" class="dialog-form">
-    <div class="dialog-head"><div><p class="eyebrow">NOVA SOLICITAÇÃO</p><h2>Solicitar reserva</h2></div><button type="button" class="close" data-close>×</button></div>
-    <label>Data<input type="date" id="rDate" required></label>
-    <div class="two-col"><label>Início<input type="time" id="rStart" required></label><label>Término<input type="time" id="rEnd" required></label></div>
-    <label>Nome completo<input id="rName" maxlength="120" required placeholder="Seu nome"></label>
-    <div class="two-col"><label>E-mail<input id="rEmail" type="email" maxlength="160" required placeholder="nome@exemplo.com"></label><label>Vínculo institucional<input id="rRole" maxlength="100" placeholder="Ex.: estudante, docente"></label></div>
-    <label>Finalidade / atividade<textarea id="rPurpose" rows="3" maxlength="1000" required placeholder="Descreva brevemente a atividade que será realizada"></textarea></label>
+    <div class="dialog-head">
+      <div>
+        <p class="eyebrow">NOVA SOLICITAÇÃO</p>
+        <h2>Solicitar reserva</h2>
+      </div>
+      <button type="button" class="close" data-close aria-label="Fechar">×</button>
+    </div>
+
+    <label>Data
+      <input type="date" id="rDate" required disabled>
+    </label>
+
+    <div class="two-col">
+      <label>Início<input type="time" id="rStart" required></label>
+      <label>Término<input type="time" id="rEnd" required></label>
+    </div>
+
+    <label>Nome completo
+      <input id="rName" maxlength="120" required placeholder="Seu nome">
+    </label>
+
+    <div class="two-col">
+      <label>E-mail<input id="rEmail" type="email" maxlength="160" required placeholder="nome@exemplo.com"></label>
+      <label>Vínculo institucional<input id="rRole" maxlength="100" placeholder="Ex.: estudante, docente"></label>
+    </div>
+
+    <label>Finalidade / atividade
+      <textarea id="rPurpose" rows="3" maxlength="1000" required placeholder="Descreva brevemente a atividade que será realizada"></textarea>
+    </label>
+
     <p class="form-message" id="formMessage" role="status"></p>
-    <div class="dialog-actions"><button type="button" class="secondary" data-close>Cancelar</button><button class="primary" type="submit">Enviar solicitação</button></div>
+
+    <div class="dialog-actions">
+      <button type="button" class="secondary" data-close>Cancelar</button>
+      <button class="primary" type="submit">Enviar solicitação</button>
+    </div>
   </form>
 </dialog>
+
 <script type="module" src="app.js"></script>
 </body>
 </html>
