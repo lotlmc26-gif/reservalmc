@@ -59,8 +59,8 @@ body {
 }
 
 .brand-logo {
-  width: 72px;
-  height: 72px;
+  width: 90px;
+  height: 90px;
   object-fit: contain;
   display: block;
   flex-shrink: 0;
