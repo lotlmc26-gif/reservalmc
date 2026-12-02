@@ -3,6 +3,27 @@ import {
   runTransaction, onSnapshot
 } from './firebase.js';
 
+const EMAIL_SCRIPT_URL = 'COLE_AQUI_A_URL_DO_APPS_SCRIPT';
+const EMAIL_API_TOKEN = 'LMC_EMAIL_2026_TROQUE_POR_UM_TOKEN_LONGO';
+
+async function enviarEventoEmail(dados) {
+  try {
+    await fetch(EMAIL_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: {
+        'Content-Type': 'text/plain;charset=utf-8'
+      },
+      body: JSON.stringify({
+        ...dados,
+        token: EMAIL_API_TOKEN
+      })
+    });
+  } catch (error) {
+    console.error('Não foi possível enviar a notificação por e-mail:', error);
+  }
+}
+
 const shortDays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
 const defaultHours = {
