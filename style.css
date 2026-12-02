@@ -39,7 +39,7 @@ body {
 ================================= */
 
 .topbar {
-  height: 88px;
+  height: 110px;
   background: #fff;
   border-bottom: 1px solid var(--line);
   display: flex;
@@ -59,8 +59,8 @@ body {
 }
 
 .brand-logo {
-  width: 90px;
-  height: 90px;
+  width: 100px;
+  height: 100px;
   object-fit: contain;
   display: block;
   flex-shrink: 0;
