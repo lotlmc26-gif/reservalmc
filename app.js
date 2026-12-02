@@ -1,10 +1,11 @@
+
 import {
   db, collection, doc, getDoc, getDocs,
   runTransaction, onSnapshot
 } from './firebase.js';
 
-const EMAIL_SCRIPT_URL = 'COLE_AQUI_A_URL_DO_APPS_SCRIPT';
-const EMAIL_API_TOKEN = 'LMC_EMAIL_2026_TROQUE_POR_UM_TOKEN_LONGO';
+const EMAIL_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyjvp_ZkicASVBgzAZk44xDTbqR7Fu8K5f_ZEKgPFWFmine-Y2eZRjPHyvTkB5Jwzhdug/exec';
+const EMAIL_API_TOKEN = 'LMC-2026-EMAIL-RESERVAS-9f7c2a81d4e6b0c3a5f8192d7e4b6c0a';
 
 async function enviarEventoEmail(dados) {
   try {
@@ -84,10 +85,10 @@ function openRequest(date) {
   $('rEnd').value = '';
   $('formMessage').textContent = '';
 
-  // A seleção de outro dia só acontece ao clicar novamente no calendário.
   if (!$('requestDialog').open) {
     $('requestDialog').showModal();
   }
+
   render();
 }
 
@@ -306,6 +307,14 @@ $('requestForm').onsubmit = async event => {
       });
     });
 
+    // A solicitação já foi salva no Firebase.
+    // Agora enviamos a notificação ao gestor.
+    await enviarEventoEmail({
+      action: 'new_request',
+      requestId: requestRef.id,
+      ...request
+    });
+
     $('requestDialog').close();
     $('requestForm').reset();
     alert('Solicitação enviada! Aguarde a aprovação do gestor.');
@@ -322,7 +331,6 @@ document.querySelectorAll('[data-close]').forEach(button => {
 });
 
 $('requestDialog').addEventListener('close', () => {
-  // Mantém a data selecionada no calendário, mas limpa os campos do formulário.
   $('requestForm').reset();
   $('rDate').value = selectedDate;
   $('rDate').disabled = true;
